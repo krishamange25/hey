@@ -1,0 +1,130 @@
+SELECT * FROM Dim_Product;
+SELECT * FROM Dim_Customer;
+SELECT * FROM Dim_Time;
+SELECT * FROM Dim_Location;
+
+fact table values:
+INSERT INTO Fact_Sales VALUES (1, 1, 1, 1, 1, 2, 150000, 5000, 20000);
+INSERT INTO Fact_Sales VALUES (2, 2, 2, 1, 2, 1, 65000, 2000, 10000);
+INSERT INTO Fact_Sales VALUES (3, 3, 3, 2, 3, 2, 140000, 5000, 25000);
+INSERT INTO Fact_Sales VALUES (4, 4, 4, 2, 4, 3, 36000, 1000, 7000);
+INSERT INTO Fact_Sales VALUES (5, 5, 5, 3, 5, 2, 60000, 3000, 9000);
+INSERT INTO Fact_Sales VALUES (6, 1, 2, 3, 2, 1, 75000, 2500, 12000);
+INSERT INTO Fact_Sales VALUES (7, 2, 3, 4, 3, 2, 130000, 4000, 18000);
+INSERT INTO Fact_Sales VALUES (8, 3, 4, 4, 4, 1, 70000, 3000, 11000);
+INSERT INTO Fact_Sales VALUES (9, 4, 5, 5, 5, 4, 48000, 2000, 9000);
+INSERT INTO Fact_Sales VALUES (10, 5, 1, 5, 1, 3, 90000, 4500, 15000);
+COMMIT;
+
+
+
+SELECT * FROM Fact_Sales;
+
+
+
+Task 2 – Slice OperationObjective: Display sales only for January 2026.
+
+
+
+COLUMN SALES_AMOUNT FORMAT 999999.99
+
+SELECT 
+    p.Product_Name,
+    c.Customer_Name,
+    t.Month,
+    t.Year,
+    l.City,
+    f.Quantity,
+    f.Sales_Amount
+FROM Fact_Sales f
+JOIN Dim_Product p 
+    ON f.Product_ID = p.Product_ID
+JOIN Dim_Customer c 
+    ON f.Customer_ID = c.Customer_ID
+JOIN Dim_Time t 
+    ON f.Time_ID = t.Time_ID
+JOIN Dim_Location l 
+    ON f.Location_ID = l.Location_ID
+WHERE t.Month = 'January'
+AND t.Year = 2026;
+
+
+
+Task 3 – Dice OperationObjective: Display sales for Electronics Category, Maharashtra Region, and Premium Customers.
+
+
+SELECT 
+    p.Product_Name,
+    p.Category,
+    c.Customer_Name,
+    c.Gender,
+    l.City,
+    l.State,
+    f.Quantity,
+    f.Sales_Amount
+FROM Fact_Sales f
+JOIN Dim_Product p 
+    ON f.Product_ID = p.Product_ID
+JOIN Dim_Customer c 
+    ON f.Customer_ID = c.Customer_ID
+JOIN Dim_Location l 
+    ON f.Location_ID = l.Location_ID
+WHERE p.Category = 'Smartphone'
+AND l.State = 'Maharashtra'
+AND c.Gender = 'Female';
+
+
+
+
+Task 4 – Rollup OperationObjective: Display State-wise Total Sales.
+
+
+SELECT 
+    l.State,
+    SUM(f.Sales_Amount) AS Total_Sales
+FROM Fact_Sales f
+JOIN Dim_Location l 
+    ON f.Location_ID = l.Location_ID
+GROUP BY ROLLUP(l.State);
+
+
+
+
+Task 5 – Drilldown OperationObjective: Display City-wise Sales for Maharashtra.
+
+
+SELECT 
+    l.City,
+    SUM(f.Sales_Amount) AS Total_Sales
+FROM Fact_Sales f
+JOIN Dim_Location l 
+    ON f.Location_ID = l.Location_ID
+WHERE l.State = 'Maharashtra'
+GROUP BY l.City
+ORDER BY Total_Sales DESC;
+
+
+
+Task 6 – Pivot Operation
+
+SELECT *
+FROM 
+(
+    SELECT 
+        p.Category,
+        c.Gender,
+        f.Sales_Amount
+    FROM Fact_Sales f
+    JOIN Dim_Product p 
+        ON f.Product_ID = p.Product_ID
+    JOIN Dim_Customer c 
+        ON f.Customer_ID = c.Customer_ID
+)
+PIVOT 
+(
+    SUM(Sales_Amount)
+    FOR Gender IN ('Male' AS Male, 'Female' AS Female)
+)
+ORDER BY Category;
+
+
